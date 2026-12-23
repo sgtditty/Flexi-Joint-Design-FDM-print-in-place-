@@ -7,6 +7,23 @@ description: Design print-in-place flexible and articulated joints for FDM 3D pr
 
 Design moving joints that print as one piece and move freely after a quick break-free flex. The numbers below are starting points for a typical 0.4 mm nozzle at 0.2 mm layers. Every printer differs, so calibrate with a test print before committing to a full model.
 
+## Step 0: Tools and hard gates (do this first)
+
+**Know how the STL will be made.** Check what is installed before designing: run `which openscad` and `python3 -c "import cadquery"` or `import build123d`, `import trimesh`, `import manifold3d`. Use a real solid-modeling tool: OpenSCAD, CadQuery, build123d, or manifold3d. Do not write STL triangles by hand or export a 2D outline, because that is how flat, open meshes get made.
+
+**If no modeling tool is installed:** say so in the task, ask before installing one (`apt install openscad`, or `pip install cadquery --break-system-packages`), and don't pretend a model was made. Don't deliver a file you can't verify.
+
+**Hard gates. Every STL must pass all of these before you hand it over or call a task done:**
+
+1. Run `python3 scripts/check_stl.py <file.stl> --expect X,Y,Z` using the intended bounding box from the brief. It needs only numpy.
+2. It must print `RESULT: PASS`. A flat or zero-thickness model, open edges, zero or negative volume, or NaN values are all automatic failures.
+3. Paste the full output of the check into the task comment. A claim like "verified" with no output doesn't count.
+4. If it fails, fix the model and re-run. Don't deliver a failing file with a note saying it might still work.
+5. Every 2D shape must be extruded to a real thickness before export. If the bounding box shows 0 in any direction, the model was never made solid.
+6. The check reports the number of separate shells. For print-in-place joints, that count should match the number of parts that are meant to move independently. An unexpected count means parts are fused together or accidentally separated.
+
+The check proves the file is a valid solid. It does not prove the joint works, so the printed test coupon (Step 5) is still required.
+
 ## Step 1: Gather the print setup
 
 Confirm or ask for these before designing. Don't assume.
@@ -57,7 +74,16 @@ Treat these as defaults to be calibrated, not rules.
 
 ## Step 5: Test before the full print
 
-Always print a small clearance coupon first: one joint with 3 to 5 versions at different clearances (for example 0.25, 0.30, 0.35, 0.40, 0.45 mm), each labeled. Pick the tightest one that breaks free cleanly and moves smoothly. Record the result as the printer's known-good clearance and reuse it.
+Always print a small clearance coupon first. Build it to this spec:
+
+- **Solid and flat on the bed.** Every part has real thickness, at least 3 mm, and passes `check_stl.py`. A coupon that is a 2D outline is a failed coupon.
+- **5 joints**, each the same design as the real joint, with clearances of 0.25, 0.30, 0.35, 0.40, and 0.45 mm. Use the same joint type, size, and print orientation as the final model.
+- **Labeled** with the clearance value, embossed or engraved at least 0.6 mm deep, or with a different number of notches for each size if text is too small to print reliably.
+- **Small and fast:** under about 60 mm on a side, so it prints in well under an hour.
+- **Separate shells** for the parts of each joint, so the check reports the expected shell count.
+- **One coupon per printer and material.** Test the Bambu Lab P2S and the Voron 2.4 separately in the PETG you will sell.
+
+After printing, flex each joint by hand. Pick the tightest one that breaks free cleanly and moves smoothly. Record the printer, material, nozzle, layer height, and winning clearance in the task and in the memory files, and reuse it. Don't design a full flexi model before this result exists, unless the owner explicitly says to use the default.
 
 ## Step 6: Slicer settings that help
 
@@ -95,9 +121,15 @@ When delivering a design, provide:
 1. The assumed print setup and any open questions
 2. The chosen joint type and why
 3. The dimensions used, with each clearance named and sourced (default or measured)
-4. The model file(s): STL for printing, and the script or source file when the model was generated in code
+4. The model file(s): STL for printing, and the script or source file when the model was generated in code, plus the pasted output of `check_stl.py`
 5. Recommended print orientation and slicer settings
 6. A test-coupon file or description if the printer hasn't been calibrated
 7. Known risks and what to adjust first if the joint fuses or is loose
 
-Before handing over any STL, check that it is a closed, manifold mesh and that the gaps survive slicing. Look at the layer preview in the slicer to confirm gaps are visible on every layer where they should be.
+The deliverable is not complete until:
+- `check_stl.py` printed `RESULT: PASS` and its full output is pasted in the task
+- The bounding box matches the brief
+- The shell count matches the number of independently moving parts
+- The owner has been asked to look at the slicer's layer preview to confirm gaps are visible on every layer where they should be
+
+Never mark a task done on a file that failed the check, or that wasn't checked.
