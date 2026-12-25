@@ -9,9 +9,9 @@ Design moving joints that print as one piece and move freely after a quick break
 
 ## Step 0: Tools and hard gates (do this first)
 
-**Know how the STL will be made.** Check what is installed before designing: run `which openscad` and `python3 -c "import cadquery"` or `import build123d`, `import trimesh`, `import manifold3d`. Use a real solid-modeling tool: OpenSCAD, CadQuery, build123d, or manifold3d. Do not write STL triangles by hand or export a 2D outline, because that is how flat, open meshes get made.
+**Know how the STL will be made.** Check what is installed before designing: look for OpenSCAD, CadQuery, build123d, trimesh, or manifold3d. Use a real solid-modeling tool: OpenSCAD, CadQuery, build123d, or manifold3d. Do not write STL triangles by hand or export a 2D outline, because that is how flat, open meshes get made.
 
-**If no modeling tool is installed:** say so in the task, ask before installing one (`apt install openscad`, or `pip install cadquery --break-system-packages`), and don't pretend a model was made. Don't deliver a file you can't verify.
+**If no modeling tool is installed:** say so in the task, ask the CEO or owner to install one, and don't pretend a model was made. Don't deliver a file you can't verify.
 
 **Hard gates. Every STL must pass all of these before you hand it over or call a task done:**
 
